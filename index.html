@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Lần 6 - Phiên Âm Hán Việt (Phần 2)</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #333;
+            --red-group: #ff0000;
+            --green-group: #008000;
+            --card-bg: #f8f9fa;
+            --primary: #2c3e50;
+            --highlight: #e74c3c;
+            --shuffle-color: #9b59b6;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1, h2 { text-align: center; margin: 5px 0; font-size: 1.4rem; }
+        .instruction { font-weight: bold; font-size: 1.2rem; margin: 20px 0; border-bottom: 2px solid #ccc; padding-bottom: 10px; }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.3s, transform 0.1s;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn:hover { background-color: #1a252f; transform: translateY(-2px); }
+        .btn-test { background-color: var(--highlight); }
+        .btn-test:hover { background-color: #c0392b; }
+
+        .group-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-family: Arial, sans-serif;
+        }
+        .title-red { color: var(--red-group); }
+        .title-green { color: var(--green-group); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .word-card {
+            background-color: var(--card-bg);
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 80px;
+        }
+        .word-card:hover { transform: translateY(-3px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        
+        .hanzi {
+            font-size: 1.8rem;
+            font-weight: bold;
+            font-family: 'SimSun', 'Kaiti', serif;
+            margin-bottom: 5px;
+            transition: color 0.3s;
+        }
+        .hanzi.red { color: var(--red-group); }
+        .hanzi.green { color: var(--green-group); }
+
+        .pinyin {
+            font-size: 1.1rem;
+            color: #d35400;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        
+        .word-card.active { background-color: #fff3e0; border-color: #ffb74d; }
+        .word-card.active .pinyin { display: block; }
+        .word-card.active .hanzi { font-size: 1.4rem; color: #555 !important; }
+
+        /* Giao diện Modal Tự Kiểm Tra */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center;
+        }
+        .modal.active { display: flex; animation: fadeIn 0.3s; }
+        .modal-content {
+            background-color: transparent; width: 100%; max-width: 700px; padding: 20px;
+            display: flex; flex-direction: column; align-items: center; position: relative;
+        }
+        .close-btn {
+            position: absolute; top: -40px; right: 20px; font-size: 40px; color: white; cursor: pointer; font-weight: bold;
+        }
+        .close-btn:hover { color: var(--highlight); }
+        
+        .test-header {
+            display: flex; justify-content: space-between; width: 100%; margin-bottom: 15px; align-items: center;
+        }
+        .test-counter { color: white; font-family: Arial, sans-serif; font-size: 1.2rem; font-weight: bold; }
+        .btn-shuffle { background-color: var(--shuffle-color); font-size: 0.9rem; padding: 8px 15px; }
+        .btn-shuffle:hover { background-color: #8e44ad; }
+        
+        .large-card {
+            background-color: white; width: 100%; aspect-ratio: 16/9; border-radius: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; transition: all 0.3s;
+            padding: 20px; text-align: center;
+        }
+        .large-card:hover { transform: scale(1.02); }
+        .large-card.flipped { background-color: #fff3e0; }
+        
+        .large-hanzi { font-size: 4rem; font-family: 'SimSun', serif; font-weight: bold; color: var(--primary); transition: 0.3s; line-height: 1.2;}
+        .large-card.flipped .large-hanzi { font-size: 2.5rem; color: #555; margin-bottom: 20px; }
+        
+        .large-pinyin { font-size: 2.5rem; font-family: Arial, sans-serif; font-weight: bold; color: #d35400; display: none; line-height: 1.2;}
+        .large-card.flipped .large-pinyin { display: block; animation: fadeIn 0.3s; }
+        
+        .flip-hint { position: absolute; bottom: 20px; color: #aaa; font-family: Arial, sans-serif; font-size: 0.9rem; }
+        
+        .nav-buttons {
+            display: flex; justify-content: space-between; width: 100%; margin-top: 30px; gap: 20px;
+        }
+        .nav-btn {
+            flex: 1; padding: 15px; font-size: 1.2rem; border-radius: 10px; border: none; background-color: rgba(255,255,255,0.2);
+            color: white; cursor: pointer; transition: 0.3s; font-weight: bold;
+        }
+        .nav-btn:hover:not(:disabled) { background-color: rgba(255,255,255,0.4); }
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Chỉnh lại độ rộng grid cho nhóm 4 vì chữ dài hơn */
+        #gridGreen .word-card { grid-column: span 2; }
+        @media (max-width: 600px) { #gridGreen .word-card { grid-column: span 1; } }
+    </style>
+</head>
+<body>
+
+    <h1>BÀI KIỂM TRA LẦN 6 Ở NHÀ - Môn : Hán cổ</h1>
+    <h2>HỌC KỲ 1 NĂM 1 KHÓA X - KHOA PHẬT HỌC TỪ XA</h2>
+    
+    <div class="instruction">
+        I. Phiên âm Hán Việt (Nhóm 3 & Nhóm 4)
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-test" onclick="openSelfTest()">🎯 TỰ KIỂM TRA</button>
+        <button class="btn" id="toggleAllBtn" onclick="toggleAll()">Hiện toàn bộ phiên âm</button>
+    </div>
+
+    <div class="group-title title-red">Nhóm 3 (52 từ)</div>
+    <div class="grid" id="gridRed"></div>
+
+    <div class="group-title title-green">Nhóm 4 (Thành ngữ/Cụm từ dài - 38 từ)</div>
+    <div class="grid" id="gridGreen"></div>
+
+    <div id="selfTestModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeSelfTest()">&times;</span>
+            <div class="test-header">
+                <div class="test-counter" id="testCounter">1 / 90</div>
+                <button class="btn btn-shuffle" onclick="shuffleTest()">🔀 Trộn thẻ</button>
+            </div>
+            
+            <div class="large-card" id="largeCard" onclick="flipTestCard()">
+                <div class="large-hanzi" id="largeHanzi"></div>
+                <div class="large-pinyin" id="largePinyin"></div>
+                <div class="flip-hint">(Click để lật thẻ)</div>
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn" id="btnPrev" onclick="prevCard()">&#8592; Trước</button>
+                <button class="nav-btn" id="btnNext" onclick="nextCard()">Tiếp &#8594;</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu Nhóm 3 (Chữ màu Đỏ)
+        const group3Data = [
+            { h: "僧人", p: "Tăng nhân", color: "red" }, { h: "僧士", p: "Tăng sĩ", color: "red" }, { h: "僧眾/众", p: "Tăng chúng", color: "red" },
+            { h: "山林", p: "Sơn lâm", color: "red" }, { h: "上古", p: "Thượng cổ", color: "red" }, { h: "少女", p: "Thiếu nữ", color: "red" },
+            { h: "石信", p: "Thạch tín", color: "red" }, { h: "水道", p: "Thủy đạo", color: "red" }, { h: "水仙", p: "Thủy tiên", color: "red" },
+            { h: "思想", p: "Tư tưởng", color: "red" }, { h: "四時", p: "Tứ thời", color: "red" }, { h: "天道", p: "Thiên đạo", color: "red" },
+            { h: "天气", p: "Thiên khí", color: "red" }, { h: "天時", p: "Thiên thời", color: "red" }, { h: "天仙", p: "Thiên tiên", color: "red" },
+            { h: "天竹", p: "Thiên trúc", color: "red" }, { h: "田地", p: "Điền địa", color: "red" }, { h: "田土", p: "Điền thổ", color: "red" },
+            { h: "田主", p: "Điền chủ", color: "red" }, { h: "同道", p: "Đồng đạo", color: "red" }, { h: "同時", p: "Đồng thời", color: "red" },
+            { h: "王道", p: "Vương đạo", color: "red" }, { h: "問安", p: "Vấn an", color: "red" }, { h: "問道", p: "Vấn đạo", color: "red" },
+            { h: "午時", p: "Ngọ thời", color: "red" }, { h: "下士", p: "Hạ sĩ", color: "red" }, { h: "下土", p: "Hạ thổ", color: "red" },
+            { h: "仙風", p: "Tiên phong", color: "red" }, { h: "仙女", p: "Tiên nữ", color: "red" }, { h: "仙子", p: "Tiên tử", color: "red" },
+            { h: "閒心", p: "Nhàn tâm", color: "red" }, { h: "小气", p: "Tiểu khí", color: "red" }, { h: "孝道", p: "Hiếu đạo", color: "red" },
+            { h: "孝行", p: "Hiếu hạnh", color: "red" }, { h: "孝子", p: "Hiếu tử", color: "red" }, { h: "心目", p: "Tâm mục", color: "red" },
+            { h: "心思", p: "Tâm tư", color: "red" }, { h: "信女", p: "Tín nữ", color: "red" }, { h: "信心", p: "Tín tâm", color: "red" },
+            { h: "信用", p: "Tín dụng", color: "red" }, { h: "信主", p: "Tín chủ", color: "red" }, { h: "休閒", p: "Hưu nhàn", color: "red" },
+            { h: "休学/學", p: "Hưu học", color: "red" }, { h: "修道", p: "Tu đạo", color: "red" }, { h: "学/學問", p: "Học vấn", color: "red" },
+            { h: "一時", p: "Nhất thời", color: "red" }, { h: "因明", p: "Nhân minh", color: "red" }, { h: "雨衣", p: "Vũ y", color: "red" },
+            { h: "玉女", p: "Ngọc nữ", color: "red" }, { h: "玉山", p: "Ngọc sơn", color: "red" }, { h: "玉石", p: "Ngọc thạch", color: "red" },
+            { h: "玉手", p: "Ngọc thủ", color: "red" }
+        ];
+
+        // Dữ liệu Nhóm 4 (Chữ màu Xanh lá)
+        const group4Data = [
+            { h: "八不中道", p: "Bát bất trung đạo", color: "green" }, { h: "八大家", p: "Bát đại gia", color: "green" },
+            { h: "八大人觉/覺", p: "Bát đại nhân giác", color: "green" }, { h: "八正道", p: "Bát chính đạo", color: "green" },
+            { h: "半字為師", p: "Bán tự vi sư", color: "green" }, { h: "不二法门/門", p: "Bất nhị pháp môn", color: "green" },
+            { h: "不生不灭/滅", p: "Bất sinh bất diệt", color: "green" }, { h: "長生不老", p: "Trường sinh bất lão", color: "green" },
+            { h: "安生王", p: "An Sinh vương", color: "green" }, { h: "大力士", p: "Đại lực sĩ", color: "green" },
+            { h: "大小不一", p: "Đại tiểu bất nhất", color: "green" }, { h: "二十四孝", p: "Nhị thập tứ hiếu", color: "green" },
+            { h: "佛法僧", p: "Phật pháp tăng", color: "green" }, { h: "狗馬之心", p: "Cẩu mã chi tâm", color: "green" },
+            { h: "好人好事", p: "Hảo nhân hảo sự", color: "green" }, { h: "金童玉女", p: "Kim đồng ngọc nữ", color: "green" },
+            { h: "九天玄女", p: "Cửu thiên huyền nữ", color: "green" }, { h: "九玄七祖", p: "Cửu huyền thất tổ", color: "green" },
+            { h: "念佛法門", p: "Niệm Phật pháp môn", color: "green" }, { h: "女主人", p: "Nữ chủ nhân", color: "green" },
+            { h: "犬馬之心", p: "Khuyển mã chi tâm", color: "green" }, { h: "三木成森", p: "Tam mộc thành sâm", color: "green" },
+            { h: "三千大千", p: "Tam thiên đại thiên", color: "green" }, { h: "三人同行", p: "Tam nhân đồng hành", color: "green" },
+            { h: "三十六計", p: "Tam thập lục kế", color: "green" }, { h: "山高水長", p: "Sơn cao thủy trường", color: "green" },
+            { h: "思想家", p: "Tư tưởng gia", color: "green" }, { h: "四大天王", p: "Tứ đại thiên vương", color: "green" },
+            { h: "四生之慈父", p: "Tứ sinh chi từ phụ", color: "green" }, { h: "天人之導師", p: "Thiên nhân chi đạo sư", color: "green" },
+            { h: "天時地利人和", p: "Thiên thời địa lợi nhân hòa", color: "green" }, { h: "五行水火木金土", p: "Ngũ hành thủy hỏa mộc kim thổ", color: "green" },
+            { h: "仙風道骨", p: "Tiên phong đạo cốt", color: "green" }, { h: "一日在囚", p: "Nhất nhật tại tù", color: "green" },
+            { h: "一僧一寺", p: "Nhất tăng nhất tự", color: "green" }, { h: "一心念佛", p: "Nhất tâm niệm Phật", color: "green" },
+            { h: "一字千金", p: "Nhất tự thiên kim", color: "green" }, { h: "一字為師", p: "Nhất tự vi sư", color: "green" }
+        ];
+
+        // Render giao diện danh sách
+        function createCard(data) {
+            return `
+                <div class="word-card" onclick="this.classList.toggle('active')">
+                    <div class="hanzi ${data.color}">${data.h}</div>
+                    <div class="pinyin">${data.p}</div>
+                </div>
+            `;
+        }
+
+        const gridRed = document.getElementById('gridRed');
+        group3Data.forEach(item => { gridRed.innerHTML += createCard(item); });
+
+        const gridGreen = document.getElementById('gridGreen');
+        group4Data.forEach(item => { gridGreen.innerHTML += createCard(item); });
+
+        // Nút Hiện/Ẩn toàn bộ
+        let isAllShown = false;
+        function toggleAll() {
+            const cards = document.querySelectorAll('.word-card');
+            const btn = document.getElementById('toggleAllBtn');
+            isAllShown = !isAllShown;
+            cards.forEach(card => {
+                if (isAllShown) card.classList.add('active');
+                else card.classList.remove('active');
+            });
+            btn.textContent = isAllShown ? "Ẩn toàn bộ phiên âm" : "Hiện toàn bộ phiên âm";
+            btn.style.backgroundColor = isAllShown ? "#e74c3c" : "#2c3e50";
+        }
+
+        /* --- XỬ LÝ LOGIC TỰ KIỂM TRA & TRỘN THẺ --- */
+        let allTestWords = [...group3Data, ...group4Data];
+        let currentIndex = 0;
+        
+        const modal = document.getElementById('selfTestModal');
+        const largeCard = document.getElementById('largeCard');
+        const largeHanzi = document.getElementById('largeHanzi');
+        const largePinyin = document.getElementById('largePinyin');
+        const testCounter = document.getElementById('testCounter');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+
+        function openSelfTest() {
+            currentIndex = 0;
+            updateTestCard();
+            modal.classList.add('active');
+        }
+
+        function closeSelfTest() {
+            modal.classList.remove('active');
+        }
+
+        function shuffleTest() {
+            // Thuật toán trộn mảng ngẫu nhiên (Fisher-Yates)
+            for (let i = allTestWords.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allTestWords[i], allTestWords[j]] = [allTestWords[j], allTestWords[i]];
+            }
+            currentIndex = 0;
+            updateTestCard();
+        }
+
+        function flipTestCard() {
+            largeCard.classList.toggle('flipped');
+        }
+
+        function updateTestCard() {
+            const currentData = allTestWords[currentIndex];
+            largeHanzi.textContent = currentData.h;
+            largePinyin.textContent = currentData.p;
+            
+            // Set màu tùy theo dữ liệu
+            largeHanzi.style.color = currentData.color === "red" ? "var(--red-group)" : "var(--green-group)";
+            
+            // Reset trạng thái lật thẻ
+            largeCard.classList.remove('flipped');
+            
+            // Cập nhật số đếm và nút điều hướng
+            testCounter.textContent = `${currentIndex + 1} / ${allTestWords.length}`;
+            btnPrev.disabled = currentIndex === 0;
+            btnNext.disabled = currentIndex === allTestWords.length - 1;
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateTestCard();
+            }
+        }
+
+        function nextCard() {
+            if (currentIndex < allTestWords.length - 1) {
+                currentIndex++;
+                updateTestCard();
+            }
+        }
+
+        // Đóng modal khi click ra ngoài vùng đen
+        window.onclick = function(event) {
+            if (event.target == modal) closeSelfTest();
+        }
+    </script>
+</body>
+</html>
